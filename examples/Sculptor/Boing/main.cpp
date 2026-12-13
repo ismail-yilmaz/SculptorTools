@@ -68,7 +68,7 @@ struct BoingDemo : TopWindow {
 		Sculptor renderer(sz, Black());
 		renderer.Perspective(M_PI / 3.0f, sz.cx / sz.cy, 0.1f, 100.0f);
 		renderer.LookAt(Point3D(0, 0, 10), Point3D(0, 0, 0), Point3D(0, 1, 0));
-		renderer.AddLight(Point3D(-1.0f, 1.2f, -1.5f), White());
+		renderer.AddLight(Point3D(1.0f, 1.2f, 1.0f), White());
 		RenderRoom(renderer);
 		RenderBall(renderer);
 		renderer.Rasterize();

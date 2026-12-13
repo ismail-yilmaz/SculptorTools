@@ -2,6 +2,8 @@
 #define _SculptorDemo_h
 
 #include <CtrlLib/CtrlLib.h>
+
+#include <Sculpture/Sculpture.h>
 #include <Sculptor/Sculptor.h>
 
 namespace Upp {
@@ -77,6 +79,7 @@ private:
     bool              bilinear       = true;
     bool              mipmap         = true;
     bool              gradient       = false;
+    bool              alpha          = false;
     bool              illum          = true;
     bool              triplanar      = false;
     bool              rim            = false;

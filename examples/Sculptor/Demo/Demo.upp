@@ -2,7 +2,8 @@ description "A software-based 3D renderer and rasterizer demo.\377";
 
 uses
 	CtrlLib,
-	Sculptor;
+	Sculptor,
+	Sculpture;
 
 file
 	Demo.h,

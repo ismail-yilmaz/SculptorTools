@@ -209,6 +209,7 @@ void LabyrinthGame::Update()
 	Refresh();
 }
 
+
 void LabyrinthGame::Paint(Draw& w)
 {
 	Sizef sz = GetSize();
@@ -219,6 +220,12 @@ void LabyrinthGame::Paint(Draw& w)
 
 	renderer.Co(); // Parallelize
 	renderer.Perspective(M_PI / 3.0f, sz.cx / sz.cy, 0.1f, 100.0f);
+
+	// Restore the example's horizontal viewing orientation.
+	renderer.SetNDCConverter([=](const Point3D& p) {
+		return Pointf((1.0f - p.x) * 0.5f * sz.cx,
+		              (1.0f - p.y) * 0.5f * sz.cy);
+	});
 
 	Point3D camera = {
 		camdist * cos(campitch) * sin(camyaw),
@@ -241,6 +248,7 @@ void LabyrinthGame::Paint(Draw& w)
 	renderer.Rasterize();
 	w.DrawImage(0, 0, renderer.GetImage());
 }
+
 
 void LabyrinthGame::RenderBoard(Sculptor& sc)
 {

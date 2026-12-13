@@ -37,8 +37,9 @@ nt] [*@3 depthbits], [@(0.0.255) int] [*@3 stencilbits] [@(0.0.255) `=]
 [@3 8], [@(0.0.255) bool] [*@3 doublebuffer] [@(0.0.255) `=] [@(0.0.255) true], 
 [@(0.0.255) int] [*@3 samples] [@(0.0.255) `=] [@3 0])&]
 [s2;%% Constructor overload. Initializes a new SculptorCtrl instance 
-and requests specific framebuffer attributes, including depth 
-buffer bits, stencil bits, double buffering, and MSAA samples.&]
+and configures framebuffer attributes, including depth buffer 
+bits ([%-*@3 depthbits]), stencil bits ([%-*@3 stencilbits]), double 
+buffering ([%-*@3 doublebuffer]), and MSAA ([%-*@3 samples]).&]
 [s3;%% &]
 [ {{10000F(128)G(128)@1 [s0;%% [* Public Method List]]}}&]
 [s3; &]
@@ -70,10 +71,10 @@ samples for anti`-aliasing. Default value is 1.&]
 [s5;:Upp`:`:SculptorCtrl`:`:SetDefaultShaderCache`(const String`&`): [@(0.0.255) static
 ] [@(0.0.255) void] [* SetDefaultShaderCache]([@(0.0.255) const] String[@(0.0.255) `&] 
 [*@3 dir])&]
-[s2;%% Sets the default directory directory used to store cached 
-OpenGL shader program binaries across all SculptorCtrl instances. 
-Passing a valid directory path enables the default shader cache; 
-passing an empty string disables it.&]
+[s2;%% Sets the default directory used to store cached OpenGL shader 
+program binaries across all SculptorCtrl instances. Passing a 
+non`-empty directory path enables the default shader cache; passing 
+an empty string disables it.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:GetDefaultShaderCache`(`): [@(0.0.255) static] 
@@ -87,8 +88,8 @@ an empty String if none has been explicitly set.&]
 [@(0.0.255) `=] [@(0.0.255) true])&]
 [s2;%% Enables or disables persistent disk caching of compiled shader 
 binaries by default across all SculptorCtrl instances. When enabled 
-without an explicit directory, [C@5 tmp/SculptorCtrlShaderCache] 
-directory is used.&]
+without an explicit directory, the [C@5 SculptorCtrlShaderCache] 
+subdirectory inside [C GetTempDirectory()] is used.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:DisableDefaultShaderCache`(`): [@(0.0.255) static] 
@@ -119,7 +120,7 @@ chaining.&]
 [s5;:Upp`:`:SculptorCtrl`:`:SetShaderCache`(bool`): SculptorCtrl[@(0.0.255) `&] 
 [* SetShaderCache]([@(0.0.255) bool] [*@3 b] [@(0.0.255) `=] [@(0.0.255) true])&]
 [s2;%% Enables or disables shader binary caching for this control, 
-overriding the global default setting. Returns `*this. for method 
+overriding the global default setting. Returns `*this for method 
 chaining.&]
 [s3; &]
 [s4; &]
@@ -136,13 +137,113 @@ shader cache directory).&]
 control, resolving the instance override if set or falling back 
 to [C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:IsDefaultShaderCacheEnabled`(`)^ I
 sDefaultShaderCacheEnabled][^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:IsDefaultShaderCacheEnabled`(`)^ (
-)] .&]
+)].&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:ClearShaderCache`(`)const: [@(0.0.255) void] 
 [* ClearShaderCache]() [@(0.0.255) const]&]
 [s2;%% Removes all cached shader binary files ([C@5 `*.bin]) from this 
 control`'s active shader cache directory.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:CreateContext`(`): [@(0.0.255) static] [@(0.0.255) void] 
+[* CreateContext]()&]
+[s2;%% Explicitly creates and initializes the shared OpenGL context 
+if one is not already active. Useful in headless or console applications 
+before compiling shaders or models outside a render pass.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:CurrentViewport`(`): [@(0.0.255) static] 
+Size [* CurrentViewport]()&]
+[s2;%% Returns the active OpenGL viewport dimensions in pixels tracked 
+by SculptorCtrl (matching the widget size during on`-screen rendering 
+or the supersampled renderbuffer size during offscreen rendering).&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:SetCurrentViewport`(`): [@(0.0.255) static] 
+[@(0.0.255) void] [* SetCurrentViewport]()&]
+[s2;%% Restores the active OpenGL viewport ([C glViewport]) to [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:CurrentViewport`(`)^ C
+urrentViewport()].&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:MouseEvent`(int`,Point`,int`,dword`): [@(0.0.255) virtual] 
+Image [* MouseEvent]([@(0.0.255) int] [*@3 event], Point [*@3 p], [@(0.0.255) int] 
+[*@3 zdelta], dword [*@3 keyflags])&]
+[s2;%% Processes mouse events for the control. If a target control 
+has been set via [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:RedirectMouse`(Ctrl`*`)^ R
+edirectMouse()], transforms [%-*@3 p] into the target`'s local 
+view coordinates and forwards the event; otherwise delegates 
+to [C Ctrl`::MouseEvent()].&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:RedirectMouse`(Ctrl`*`): SculptorCtrl[@(0.0.255) `&] 
+[* RedirectMouse](Ctrl [@(0.0.255) `*] [*@3 target])&]
+[s2;%% Redirects mouse events received by this control to [%-*@3 target], 
+adjusting coordinates to [%-*@3 target]`'s local view space. Pass 
+[C nullptr] to disable redirection. Returns `*this for method 
+chaining.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:ExecuteGL`(Event`,bool`): [@(0.0.255) void] 
+[* ExecuteGL](Event<> [*@3 gl], [@(0.0.255) bool] [*@3 swapbuffers] [@(0.0.255) `=] 
+[@(0.0.255) false])&]
+[s2;%% Binds the control`'s OpenGL context (creating a headless context 
+if the widget is not yet realized in a window), executes [%-*@3 gl], 
+and swaps front and back buffers if [%-*@3 swapbuffers] is true 
+and double buffering is enabled.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:GetRenderSize`(`)const: Size [* GetRenderSize]() 
+[@(0.0.255) const]&]
+[s2;%% Returns the active render viewport size if a render pass is 
+active or has completed, or the control`'s current widget size 
+otherwise.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:SizeFromDPI`(double`,double`,int`): [@(0.0.255) static] 
+Size [* SizeFromDPI]([@(0.0.255) double] [*@3 widthmm], [@(0.0.255) double] 
+[*@3 heightmm], [@(0.0.255) int] [*@3 dpi] [@(0.0.255) `=] [@3 300])&]
+[s2; Converts physical dimensions [*@3 widthmm ]and [*@3 heightmm ](in 
+millimeters) into pixel dimensions at [*@3 dpi] ([C@5 fround(mm `* 
+dpi / 25.4)]), clamped to at least [C@5 1 x 1].&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:RenderToImage`(Size`,bool`,int`,int`): Image 
+[* RenderToImage](Size [*@3 sz], [@(0.0.255) bool] [*@3 transparent] 
+[@(0.0.255) `=] [@(0.0.255) false], [@(0.0.255) int] [*@3 msaa] [@(0.0.255) `=] 
+[@3 4], [@(0.0.255) int] [*@3 supersample] [@(0.0.255) `=] [@3 1])&]
+[s5;:Upp`:`:SculptorCtrl`:`:RenderToImage`(int`,int`,bool`,int`,int`): Image 
+[* RenderToImage]([@(0.0.255) int] [*@3 cx], [@(0.0.255) int] [*@3 cy], 
+[@(0.0.255) bool] [*@3 transparent] [@(0.0.255) `=] [@(0.0.255) false], 
+[@(0.0.255) int] [*@3 msaa] [@(0.0.255) `=] [@3 4], [@(0.0.255) int] [*@3 supersample] 
+[@(0.0.255) `=] [@3 1])&]
+[s2; Renders the scene [/ offscreen ]into an [C Image] of dimensions 
+[*@3 sz ](or [*@3 cx][%%  ]by [*@3 cy]) without requiring the control 
+to be realized in a window. Invokes [C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:InitScene`(`)^ I
+nitScene()] automatically prior to the first render if the pipeline 
+has not yet been initialized. [*@3 msaa][%%  ]sets the hardware multisample 
+count for the offscreen renderbuffer, clamped to ([C@5 1, GL`_MAX`_SAMPLES]). 
+[*@3 supersample][%%  ]sets the supersampling factor, clamped to 
+([C@5 1, 4][C )]; the scene is rendered at [*@3 sz][C  `* ][*@3 supersample] 
+(proportionally clamped to the GPU`'s maximum renderbuffer and 
+texture dimensions) and downsampled to [*@3 sz] via [C Rescale]. 
+If [*@3 transparent][%%  ]is [C true], framebuffer alpha is preserved 
+as premultiplied [C@5 IMAGE`_ALPHA]; otherwise alpha is forced 
+to [C 255] and the returned image kind is [C@5 IMAGE`_OPAQUE]. 
+Returns an empty [C Image] if [*@3 sz ]is non`-positive or framebuffer 
+allocation fails.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:SculptorCtrl`:`:RenderToPrintImage`(double`,double`,int`,bool`,int`,int`): I
+mage [* RenderToPrintImage]([@(0.0.255) double] [*@3 widthmm], [@(0.0.255) double] 
+[*@3 heightmm], [@(0.0.255) int] [*@3 dpi] [@(0.0.255) `=] [@3 300], [@(0.0.255) bool] 
+[*@3 transparent] [@(0.0.255) `=] [@(0.0.255) true], [@(0.0.255) int] 
+[*@3 msaa] [@(0.0.255) `=] [@3 8], [@(0.0.255) int] [*@3 supersample] [@(0.0.255) `=] 
+[@3 2])&]
+[s2; Converts physical dimensions [*@3 widthmm][%%  ]and [*@3 heightmm][%%  
+](in millimeters) to pixel dimensions at [*@3 dpi][%%  ]via [C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:SizeFromDPI`(double`,double`,int`)^ S
+izeFromDPI()] and renders the scene offscreen using [C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:RenderToImage`(Size`,bool`,int`,int`)^ R
+enderToImage()] with [*@3 transparent], [*@3 msaa], and [*@3 supersample].&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:SetShader`(const String`&`,const String`&`,const String`&`): [@(0.0.255) v
@@ -172,30 +273,28 @@ or default cache setting.&]
 oid] [* AddShader]([@(0.0.255) const] String[@(0.0.255) `&] [*@3 name], 
 [@(0.0.255) const] String[@(0.0.255) `&] [*@3 vertshader], [@(0.0.255) const] 
 String[@(0.0.255) `&] [*@3 fragshader])&]
-[s2;%% Appends a new vertex and fragment shader program pair to the 
-shared static registry. The shader is only added if the specified 
-[%-*@3 name] does not already exist, preserving all previously 
-registered shaders.&]
+[s2;%% Appends or replaces a vertex and fragment shader program pair 
+in the shared static registry under [%-*@3 name], preserving all 
+other registered shaders.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:AddShader`(const String`&`,const String`&`,const String`&`,bool`): [@(0.0.255) v
 oid] [* AddShader]([@(0.0.255) const] String[@(0.0.255) `&] [*@3 name], 
 [@(0.0.255) const] String[@(0.0.255) `&] [*@3 vshader], [@(0.0.255) const] 
 String[@(0.0.255) `&] [*@3 fshader], [@(0.0.255) bool] [*@3 cache])&]
-[s2;%% Appends a new vertex and fragment shader program pair to the 
-shared static registry. The shader is only added if the specified 
-[%-*@3 name] does not already exist, preserving all previously 
-registered shaders. [%-*@3 cache] flag enables or disables disk 
-binary caching for this shader regardless of the control or default 
-cache setting.&]
+[s2;%% Appends or replaces a vertex and fragment shader program pair 
+in the shared static registry under [%-*@3 name], preserving all 
+other registered shaders. [%-*@3 cache] flag enables or disables 
+disk binary caching for this shader regardless of the control 
+or default cache setting.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:RemoveShader`(const String`&`): [@(0.0.255) void] 
 [* RemoveShader]([@(0.0.255) const] String[@(0.0.255) `&] [*@3 name])&]
 [s2;%% Removes a specific shader program with [%-*@3 name] and frees 
-its GPU resources. Note: Although this is an instance method, 
-shaders are stored in a shared static registry.  [/ Note: Calling 
-this method removes the shader for all SculptorCtrl instances.]&]
+its GPU resources. [/ Note: Shaders are stored in a shared static 
+registry; calling this method removes the shader for all SculptorCtrl 
+instances.]&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:ClearShaders`(`): [@(0.0.255) void] [* ClearShaders]()&]
@@ -206,52 +305,49 @@ SculptorCtrl instances.]&]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:SetPostProcess`(const String`&`): [@(0.0.255) void] 
 [* SetPostProcess]([@(0.0.255) const] String[@(0.0.255) `&] [*@3 fragshader])&]
-[s2;%% Enables a custom screen`-space GLSL fragment shader for post`-processing 
-on this specific ctrl instance. When defined, this SculptorCtrl 
-instance alters its rendering pipeline: It renders the entire 
-3D scene into an off`-screen Framebuffer Object (FBO), and then 
-draws a a quad using the provided fragment shader. This is ideal 
-for instance`-specific full`-screen effects like CRT distortion, 
-bloom, vignette, or color grading.&]
+[s2;%% Enables a custom screen`-space GLSL fragment shader for post`-processing. 
+When defined, the rendering pipeline renders the 3D scene into 
+an off`-screen Framebuffer Object (FBO) and draws a fullscreen 
+quad using [%-*@3 fragshader], binding the rendered color buffer 
+to [C@5 uTex] and passing any custom [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:Uniform`(const String`&`,float`)^ G
+LScene`::Uniform()] values. Ideal for full`-screen effects such 
+as CRT distortion, bloom, vignette, or color grading.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:SetPostProcess`(const String`&`,bool`): [@(0.0.255) void] 
 [* SetPostProcess]([@(0.0.255) const] String[@(0.0.255) `&] [*@3 fshader], 
 [@(0.0.255) bool] [*@3 cache])&]
-[s2;%% Enables a custom screen`-space GLSL fragment shader for post`-processing 
-on this specific ctrl instance. When defined, this SculptorCtrl 
-instance alters its rendering pipeline: It renders the entire 
-3D scene into an off`-screen Framebuffer Object (FBO), and then 
-draws a a quad using the provided fragment shader. This is ideal 
-for instance`-specific full`-screen effects like CRT distortion, 
-bloom, vignette, or color grading. [%-*@3 cache] flag enables or 
-disables disk binary caching for this shader.&]
+[s2;%% Enables a custom screen`-space GLSL fragment shader for post`-processing. 
+When defined, the rendering pipeline renders the 3D scene into 
+an off`-screen Framebuffer Object (FBO) and draws a fullscreen 
+quad using [%-*@3 fshader], binding the rendered color buffer to 
+[C@5 uTex] and passing any custom [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:Uniform`(const String`&`,float`)^ G
+LScene`::Uniform()] values. [%-*@3 cache] flag enables or disables 
+disk binary caching for this shader.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:ClearPostProcess`(`): [@(0.0.255) void] 
 [* ClearPostProcess]()&]
-[s2;%% Disables and clears the active post`-processing shader for 
-this specific control instance, returning its pipeline to standard 
-forward rendering.&]
+[s2;%% Disables and deletes the active post`-processing shader program, 
+returning the pipeline to direct rendering.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:RemoveTexture`(int64`): [@(0.0.255) void] 
 [* RemoveTexture](int64 [*@3 tid])&]
 [s2;%% Removes a specific OpenGL texture associated with the given 
-texture ID [%-*@3 tid] from GPU memory.  [/ Note:] [/ Calling this method 
-completely deletes the shared static texture for all instances.]&]
+texture ID [%-*@3 tid] from GPU memory. [/ Note: Calling this method 
+deletes the shared static texture for all instances.]&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:ClearTextures`(`): [@(0.0.255) void] [* ClearTextures]()&]
 [s2;%% Flushes all cached textures from GPU memory. [/ Note: Calling 
-this method completely clears the shared static texture cache 
-for all instances.]&]
+this method clears the shared static texture cache for all instances.]&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:InitScene`(`): [@(0.0.255) virtual void] 
 [* InitScene]()&]
-[s2;%% Virtual method called once to initialize scene resources like 
-registering shaders or loading textures. By default, it invokes 
+[s2;%% Virtual method called once to initialize scene resources such 
+as registering shaders or loading textures. By default, it invokes 
 the [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:WhenInitScene^ W
 henInitScene] event.&]
 [s3; &]
@@ -272,8 +368,9 @@ nitScene()].&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:ClearScene`(`): [@(0.0.255) void] [* ClearScene]()&]
-[s2;%% Clears all internal pipeline states and buffered rendering 
-data.&]
+[s2;%% Clears all lights, overlays, matrix stack entries, custom uniform 
+containers, and pipeline state overrides, resetting transformation 
+matrices to identity.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:SculptorCtrl`:`:Render`(GLScene`&`): [@(0.0.255) virtual 
@@ -297,54 +394,16 @@ commands to the GLScene as an alternative to overriding [^topic`:`/`/SculptorCtr
 ender()].&]
 [s3; &]
 [s4; &]
-[s5;:Upp`:`:SculptorCtrl`:`:GetRenderSize`(`)const: Size [* GetRenderSize]() 
-[@(0.0.255) const]&]
-[s2;%% Returns the active [/ offscreen ]render target size if set, 
-or the ctrl`'s current widget size otherwise.&]
+[s5;:Upp`:`:SculptorCtrl`:`:Refresh`(`): [@(0.0.255) void] [* Refresh]()&]
+[s2;%% [/ (Win32 only)] Schedules a repaint of the underlying native 
+OpenGL child pane.&]
 [s3; &]
-[s4; &]
-[s5;:Upp`:`:SculptorCtrl`:`:SizeFromDPI`(double`,double`,int`): [@(0.0.255) static] 
-Size [* SizeFromDPI]([@(0.0.255) double] [*@3 widthmm], [@(0.0.255) double] 
-[*@3 heightmm], [@(0.0.255) int] [*@3 dpi] [@(0.0.255) `=] [@3 300])&]
-[s2; Converts physical dimensions [*@3 widthmm ]and [*@3 heightmm ](in 
-millimeters) into pixel dimensions at [*@3 dpi] ([C@5 fround(mm `* 
-dpi / 25.4)]), clamped to at least [C@5 1 x 1].&]
+[ {{10000F(128)G(128)@1 [s0;%% [* Function List]]}}&]
 [s3; &]
-[s4; &]
-[s5;:Upp`:`:SculptorCtrl`:`:RenderToImage`(Size`,bool`,int`,int`): Image 
-[* RenderToImage](Size [*@3 sz], [@(0.0.255) bool] [*@3 transparent] 
-[@(0.0.255) `=] [@(0.0.255) false], [@(0.0.255) int] [*@3 msaa] [@(0.0.255) `=] 
-[@3 4], [@(0.0.255) int] [*@3 supersample] [@(0.0.255) `=] [@3 1])&]
-[s5;:Upp`:`:SculptorCtrl`:`:RenderToImage`(int`,int`,bool`,int`,int`): Image 
-[* RenderToImage]([@(0.0.255) int] [*@3 cx], [@(0.0.255) int] [*@3 cy], 
-[@(0.0.255) bool] [*@3 transparent] [@(0.0.255) `=] [@(0.0.255) false], 
-[@(0.0.255) int] [*@3 msaa] [@(0.0.255) `=] [@3 4], [@(0.0.255) int] [*@3 supersample] 
-[@(0.0.255) `=] [@3 1])&]
-[s2; Renders the scene [/ offscreen ]into an [C Image] of dimensions 
-[*@3 sz ](or [*@3 cx][%%  ]by [*@3 cy]) without requiring the control 
-to be realized in a window. Invokes [C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:InitScene`(`)^ I
-nitScene()] automatically prior to the first render if the pipeline 
-has not yet been initialized. [*@3 msaa][%%  ]sets the hardware multisample 
-count for the offscreen renderbuffer, clamped to ([C@5 1, GL`_MAX`_SAMPLES]) 
- [*@3 supersample][%%  ]sets the supersampling factor, clamped to 
-([C@5 1, 4][C )]; the scene is rendered at [*@3 sz][C  `* ][*@3 supersample] 
-(clamped to the GPU`'s maximum renderbuffer and texture dimensions) 
-and downsampled to [/ sz] via [C Rescale]. If [*@3 transparent][%%  ]is 
-[C true], framebuffer alpha is preserved as premultiplied [C@5 IMAGE`_ALPHA]; 
-otherwise alpha is forced to [C 255] and the returned image kind 
-is [C@5 IMAGE`_OPAQUE]. Returns an empty [C Image] if [*@3 sz ]is non`-positive 
-or framebuffer allocation fails.&]
-[s3; &]
-[s4; &]
-[s5;:Upp`:`:SculptorCtrl`:`:RenderToPrintImage`(double`,double`,int`,bool`,int`,int`): I
-mage [* RenderToPrintImage]([@(0.0.255) double] [*@3 widthmm], [@(0.0.255) double] 
-[*@3 heightmm], [@(0.0.255) int] [*@3 dpi] [@(0.0.255) `=] [@3 300], [@(0.0.255) bool] 
-[*@3 transparent] [@(0.0.255) `=] [@(0.0.255) true], [@(0.0.255) int] 
-[*@3 msaa] [@(0.0.255) `=] [@3 8], [@(0.0.255) int] [*@3 supersample] [@(0.0.255) `=] 
-[@3 2])&]
-[s2; Converts physical dimensions [*@3 widthmm][%%  ]and [*@3 heightmm][%%  
-](in millimeters) to pixel dimensions at [*@3 dpi][%%  ]via [C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:SizeFromDPI`(double`,double`,int`)^ S
-izeFromDPI()] and renders the scene offscreen using [C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:RenderToImage`(Size`,bool`,int`,int`)^ R
-enderToImage()] with [*@3 transparent], [*@3 msaa], and [*@3 supersample].&]
+[s5;:Upp`:`:GetCurrentGLContext`(`): int64 [* GetCurrentGLContext]()&]
+[s2;%% Returns a 64`-bit identifier for the OpenGL context currently 
+bound on the calling thread ([C wglGetCurrentContext()] on Win32, 
+or [C glXGetCurrentContext()] / headless EGL context on POSIX), 
+or [C 0] if no context is active.&]
 [s3; &]
 [s0;%% ]]

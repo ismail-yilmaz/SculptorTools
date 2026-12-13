@@ -1,0 +1,18 @@
+description "3D model and material parser (OBJ, MTL, STL)\377128,0,0";
+
+uses
+	Draw,
+	Xform3D;
+
+file
+	Sculpture.h,
+	Bridge3D.h,
+	BridgeGL.h,
+	Internal.h,
+	Material.cpp,
+	ObjParser.cpp,
+	StlParser.cpp,
+	Loader.cpp,
+	Info readonly separator,
+	Copying;
+

@@ -2,6 +2,8 @@
 #define _SculptorCtrlDemo_h
 
 #include <CtrlLib/CtrlLib.h>
+
+#include <Sculpture/Sculpture.h>
 #include <SculptorCtrl/SculptorCtrl.h>
 
 namespace Upp {

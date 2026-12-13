@@ -36,6 +36,17 @@ bool GLScene::IsWireFrame() const
 	return glpipeline.wireframe;
 }
 
+GLScene& GLScene::QuadWireframe(bool b)
+{
+	glpipeline.quadwire = b;
+	return *this;
+}
+
+bool GLScene::IsQuadWireframe() const
+{
+	return glpipeline.quadwire;
+}
+
 GLScene& GLScene::Shading(bool b)
 {
 	glpipeline.shading = b;
@@ -80,6 +91,17 @@ bool GLScene::IsMipMapping() const
 	return glpipeline.mipmap;
 }
 
+GLScene& GLScene::DepthBias(int bias)
+{
+	glpipeline.depthbias = max(0, bias);
+	return *this;
+}
+
+int GLScene::GetDepthBias() const
+{
+	return glpipeline.depthbias;
+}
+
 void GLScene::Frustum(const Rectf& v, float fnear, float ffar)
 {
 	glpipeline.projection = MatrixGL::Frustum(v, fnear, ffar);
@@ -107,7 +129,9 @@ void GLScene::Isometric(float zoom, float aspectratio, float fnear, float ffar)
 
 void GLScene::LookAt(const Point3D& eye, const Point3D& center, const Point3D& up)
 {
-	glpipeline.modelview *= MatrixGL::LookAt(eye, center, up);
+	MatrixGL lookat = MatrixGL::LookAt(eye, center, up);
+	glpipeline.modelview *= lookat;
+	glpipeline.view      *= lookat;
 }
 
 void GLScene::PushMatrix()
@@ -126,6 +150,7 @@ void GLScene::PopMatrix()
 GLScene& GLScene::Identity()
 {
 	glpipeline.modelview = MatrixGL::Identity();
+	glpipeline.view      = MatrixGL::Identity();
 	return *this;
 }
 
@@ -239,23 +264,39 @@ GLScene& GLScene::AddOverlay(int x, int y, const Image& img, GLScene::Overlay al
 
 GLScene& GLScene::AddOverlay(const Point3D& pos, Size viewsize, const Image& img, GLScene::Overlay align, bool ztest)
 {
-	MatrixGL mvp = glpipeline.projection * glpipeline.modelview;
-	Point3D ndc = pos * mvp;
-
-	if(ndc.z < -1.0f || ndc.z > 1.0f)
+	Point4D vpos = Point4D(pos.x, pos.y, pos.z, 1.0f) * glpipeline.modelview;
+	Point4D clip = vpos * glpipeline.projection;
+	if(clip.w <= 0.0f)
 		return *this;
 
-	if(ndc.x < -1.2f || ndc.x > 1.2f || ndc.y < -1.2f || ndc.y > 1.2f)
+	float invw = 1.0f / clip.w;
+	float ndcx = clip.x * invw;
+	float ndcy = clip.y * invw;
+	float ndcz = clip.z * invw;
+
+	if(ndcz < -1.0f || ndcz > 1.0f)
 		return *this;
 
-	int sx = (int)((ndc.x + 1.0f) * 0.5f * viewsize.cx);
-	int sy = (int)((1.0f - (ndc.y + 1.0f) * 0.5f) * viewsize.cy);
+	if(ndcx < -1.2f || ndcx > 1.2f || ndcy < -1.2f || ndcy > 1.2f)
+		return *this;
+
+	int sx = (int)((ndcx + 1.0f) * 0.5f * viewsize.cx);
+	int sy = (int)((1.0f - (ndcy + 1.0f) * 0.5f) * viewsize.cy);
 
 	if(!ztest)
 		return AddOverlay(Point(sx, sy), img, align, -1.0f);
 
-	// Apply a 0.005f depth bias to prevent the quad from slicing into the mesh
-	return AddOverlay(Point(sx, sy), img, align, max(-1.0f, ndc.z - 0.005f));
+	// Apply a depth bias to prevent the quad from slicing into the mesh
+	float biasz = ndcz;
+	if(glpipeline.projection.w.w == 0.0f) {
+		Point4D bclip = Point4D(vpos.x, vpos.y, vpos.z * 0.999f, vpos.w) * glpipeline.projection;
+		if(bclip.w > 0.0f)
+			biasz = bclip.z / bclip.w;
+	}
+	else
+		biasz = ndcz - 1e-4f;
+
+	return AddOverlay(Point(sx, sy), img, align, max(-1.0f, biasz));
 }
 
 GLScene& GLScene::AddOverlay(float x, float y, float z, Size viewsize, const Image& img, GLScene::Overlay align, bool ztest)
@@ -382,6 +423,7 @@ void GLScene::Render(ModelGL& model)
 		return;
 
 	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_LESS);
 
 	GLuint prog = glpipeline.curprogram ? glpipeline.curprogram : glpipeline.defprogram;
 	glUseProgram(prog);
@@ -403,8 +445,10 @@ void GLScene::Render(ModelGL& model)
 		glUniform1i(pu.ulightcount, lightcount);
 
 	for(int i = 0; i < lightcount; i++) {
-		if(pu.ulightdir[i] >= 0)
-			glUniform3f(pu.ulightdir[i], glpipeline.lights[i].dir.x, glpipeline.lights[i].dir.y, glpipeline.lights[i].dir.z);
+		if(pu.ulightdir[i] >= 0) {
+			Point3D vdir = glpipeline.ToViewDirection(glpipeline.lights[i].dir);
+			glUniform3f(pu.ulightdir[i], vdir.x, vdir.y, vdir.z);
+		}
 		if(pu.ulightcol[i] >= 0)
 			glUniform4f(pu.ulightcol[i], glpipeline.lights[i].color.r / 255.f, glpipeline.lights[i].color.g / 255.f, glpipeline.lights[i].color.b / 255.f, 1.0f);
 	}
@@ -430,16 +474,72 @@ void GLScene::Render(ModelGL& model)
 	if(pu.utex >= 0)
 		glUniform1i(pu.utex, 0);
 
-	glBindVertexArray(model.GetVAO());
+	GLuint vao = model.GetVAO();
+	glBindVertexArray(vao);
 
 	GLint utx = pu.uusetex;
 	GLint dwr = pu.udrawwire;
+
+	GLint uhasmat  = GLPipeline::GetCustomUniform(prog, "uHasMaterial");
+	GLint umatamb  = GLPipeline::GetCustomUniform(prog, "uMatAmbient");
+	GLint umatdiff = GLPipeline::GetCustomUniform(prog, "uMatDiffuse");
+	GLint umatspec = GLPipeline::GetCustomUniform(prog, "uMatSpecular");
+	GLint umatshin = GLPipeline::GetCustomUniform(prog, "uMatShininess");
+	GLint umatalph = GLPipeline::GetCustomUniform(prog, "uMatAlpha");
+	GLint umatillm = GLPipeline::GetCustomUniform(prog, "uMatIllum");
 
 	// Reusable draw loop for handling multi-pass execution
 	auto draw = [&](bool alphapass, bool allbatches) {
 		for(const ModelGL::Batch& b : model.batches) {
 			if(!allbatches && b.alpha != alphapass)
 				continue;
+
+			if(b.materialid >= 0 && b.materialid < model.materials.GetCount()) {
+				const ModelGL::Material& m = model.materials[b.materialid];
+				if(uhasmat >= 0)
+					glUniform1i(uhasmat, 1);
+
+				if(umatamb >= 0)
+					glUniform3f(umatamb, m.ambient.r / 255.f, m.ambient.g / 255.f, m.ambient.b / 255.f);
+
+				if(umatdiff >= 0)
+					glUniform4f(umatdiff, m.diffuse.r / 255.f, m.diffuse.g / 255.f, m.diffuse.b / 255.f, m.alpha);
+
+				if(umatspec >= 0)
+					glUniform3f(umatspec, m.specular.r / 255.f, m.specular.g / 255.f, m.specular.b / 255.f);
+
+				if(umatshin >= 0)
+					glUniform1f(umatshin, m.shininess);
+
+				if(umatalph >= 0)
+					glUniform1f(umatalph, m.alpha);
+
+				if(umatillm >= 0)
+					glUniform1i(umatillm, m.illum);
+			}
+			else {
+				if(uhasmat >= 0)
+					glUniform1i(uhasmat, 0);
+
+				if(umatamb >= 0)
+					glUniform3f(umatamb, 0.2f, 0.2f, 0.2f);
+
+				if(umatdiff >= 0)
+					glUniform4f(umatdiff, 1.0f, 1.0f, 1.0f, 1.0f);
+
+				if(umatspec >= 0)
+					glUniform3f(umatspec, 0.0f, 0.0f, 0.0f);
+
+				if(umatshin >= 0)
+					glUniform1f(umatshin, 0.0f);
+
+				if(umatalph >= 0)
+					glUniform1f(umatalph, 1.0f);
+
+				if(umatillm >= 0)
+					glUniform1i(umatillm, 2);
+			}
+
 			bool usetex = false;
 			if(b.textureid != 0) {
 				if(int i = GLPipeline::texturecache.Find(b.textureid); i >= 0) {
@@ -458,79 +558,152 @@ void GLScene::Render(ModelGL& model)
 			glDrawElements(GL_TRIANGLES, b.count, GL_UNSIGNED_INT, (void*)(intptr_t)(b.offset * sizeof(int)));
 		}
 	};
-
-	bool shading = glpipeline.shading;
-	bool wireframe = glpipeline.wireframe;
-
-	if(!shading && !wireframe)
-		shading = true;
-
-	auto dps = [&](bool alphapass, bool allbatches) {
-		if(shading) { // Pass 1: Solid shading
-			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-			if(wireframe) {
-				glEnable(GL_POLYGON_OFFSET_FILL);
-				glPolygonOffset(1.0f, 1.0f);
-			}
-			if(dwr >= 0)
-				glUniform1i(dwr, 0);
-			draw(alphapass, allbatches);
-			if(wireframe)
-				glDisable(GL_POLYGON_OFFSET_FILL);
-		}
-		if(wireframe) { // Pass 2: Wireframe edges
-			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-			if(dwr >= 0)
-				glUniform1i(dwr, 1);
-			draw(alphapass, allbatches);
-		}
+	
+	auto drawedges = [&]() -> bool {
+		if(!model.HasEdges())
+			return false;
+		GLuint evao = model.GetEdgeVAO();
+		if(!evao)
+			return false;
+		if(utx >= 0)
+			glUniform1i(utx, 0);
+		glBindVertexArray(evao);
+		glDrawElements(GL_LINES, model.edgecount, GL_UNSIGNED_INT, nullptr);
+		glBindVertexArray(vao);
+		return true;
 	};
 
-	if(glpipeline.alphablend) {
-		// Two-Pass OIT
-		glEnable(GL_BLEND);
-		glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-		glDepthMask(GL_FALSE);
-		glEnable(GL_CULL_FACE);
-		glCullFace(GL_FRONT);
-		dps(false, true); // Pass 1: Inner geometry
-		glCullFace(GL_BACK);
-		dps(false, true); // Pass 2: Outer geometry
-		glDepthMask(GL_TRUE);
-		glDisable(GL_BLEND);
-		if(!glpipeline.culling)
-			glDisable(GL_CULL_FACE);
-	}
-	else {
-		glDisable(GL_BLEND);
-		glDepthMask(GL_TRUE);
+	bool shd = glpipeline.shading;
+	bool wir = glpipeline.wireframe;
+	int  bias = glpipeline.depthbias;
+
+	if(!shd && !wir)
+		shd = true;
+
+	auto drawsolid = [&](bool alphapass, bool allbatches) {
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		bool off = bias > 0 || wir;
+		if(off) {
+			glEnable(GL_POLYGON_OFFSET_FILL);
+			if(bias > 0)
+				glPolygonOffset(-2.0f * bias, -4.0f * bias);
+			else
+				glPolygonOffset(1.5f, 2.0f);
+		}
+		if(bias > 0)
+			glDepthFunc(GL_LEQUAL);
+		if(dwr >= 0)
+			glUniform1i(dwr, 0);
+		draw(alphapass, allbatches);
+		if(bias > 0)
+			glDepthFunc(GL_LESS);
+		if(off)
+			glDisable(GL_POLYGON_OFFSET_FILL);
+	};
+
+	auto drawwire = [&]() {
 		if(glpipeline.culling) {
 			glEnable(GL_CULL_FACE);
 			glCullFace(GL_BACK);
 		}
 		else
 			glDisable(GL_CULL_FACE);
-		dps(false, false);
 
-		if(model.HasTransparency()) {
+		bool blend = glpipeline.alphablend;
+		bool dmask = !shd && !blend;
+		if(blend) {
+			glEnable(GL_BLEND);
+			glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+		}
+		else
+			glDisable(GL_BLEND);
+
+		glDepthMask(dmask ? GL_TRUE : GL_FALSE);
+		glDepthFunc(GL_LEQUAL);
+
+		if(bias > 0) {
+			glEnable(GL_POLYGON_OFFSET_LINE);
+			glPolygonOffset(-2.0f * (bias + 1), -4.0f * (bias + 1));
+		}
+
+		if(dwr >= 0)
+			glUniform1i(dwr, 1);
+
+		if(glpipeline.quadwire && model.HasEdges()) {
+			glDepthRange(0.0, max(0.0, 1.0 - 1.5e-5 * (bias + 1)));
+			if(!drawedges()) {
+				glDepthRange(0.0, 1.0);
+				glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+				draw(false, true);
+			}
+			glDepthRange(0.0, 1.0);
+		}
+		else {
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			draw(false, true);
+		}
+
+		if(bias > 0)
+			glDisable(GL_POLYGON_OFFSET_LINE);
+		
+		glDepthFunc(GL_LESS);
+		glDepthMask(GL_TRUE);
+		if(blend)
+			glDisable(GL_BLEND);
+	};
+
+	GLint oldfront = GL_CCW;
+	glGetIntegerv(GL_FRONT_FACE, &oldfront);
+	glFrontFace(glpipeline.modelview.Determinant() < 0.0f ? GL_CW : GL_CCW);
+
+	if(shd) {
+		if(glpipeline.alphablend) {
+			// Two-Pass OIT
 			glEnable(GL_BLEND);
 			glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 			glDepthMask(GL_FALSE);
-			if(glpipeline.culling) {
-				glEnable(GL_CULL_FACE);
-				glCullFace(GL_FRONT);
-				dps(true, false);
-				glCullFace(GL_BACK);
-				dps(true, false);
-			}
-			else {
-				glDisable(GL_CULL_FACE);
-				dps(true, false);
-			}
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_FRONT);
+			drawsolid(false, true); // Pass 1: Inner geometry
+			glCullFace(GL_BACK);
+			drawsolid(false, true); // Pass 2: Outer geometry
 			glDepthMask(GL_TRUE);
 			glDisable(GL_BLEND);
+			if(!glpipeline.culling)
+				glDisable(GL_CULL_FACE);
+		}
+		else {
+			glDisable(GL_BLEND);
+			glDepthMask(GL_TRUE);
+			if(glpipeline.culling) {
+				glEnable(GL_CULL_FACE);
+				glCullFace(GL_BACK);
+			}
+			else
+				glDisable(GL_CULL_FACE);
+			drawsolid(false, false);
+
+			if(model.HasTransparency()) {
+				glEnable(GL_BLEND);
+				glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+				glDepthMask(GL_FALSE);
+				glEnable(GL_CULL_FACE);
+				glCullFace(GL_FRONT);
+				drawsolid(true, false);
+				glCullFace(GL_BACK);
+				drawsolid(true, false);
+				if(!glpipeline.culling)
+					glDisable(GL_CULL_FACE);
+				glDepthMask(GL_TRUE);
+				glDisable(GL_BLEND);
+			}
 		}
 	}
+
+	if(wir)
+		drawwire();
+
+	glFrontFace((GLenum) oldfront);
 
 	// Restore safe default polygon mode state
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);

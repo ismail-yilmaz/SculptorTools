@@ -54,7 +54,17 @@ GLXContext CreateSharedGLXContext(::XDisplay* dpy, XVisualInfo* vi, GLXContext s
 		None
 	};
 	if(GLXFBConfig *cfgs = glXChooseFBConfig(dpy, vi->screen, fbatt, &nfb)) {
-		if(nfb > 0) {
+		GLXFBConfig chosen = nullptr;
+		for(int i = 0; i < nfb; i++) {
+			int vid = 0;
+			if(glXGetFBConfigAttrib(dpy, cfgs[i], GLX_VISUAL_ID, &vid) == Success && (VisualID)vid == vi->visualid) {
+				chosen = cfgs[i];
+				break;
+			}
+		}
+		if(!chosen && nfb > 0)
+			chosen = cfgs[0];
+		if(chosen) {
 			auto createattribs = (FnGlXCreateContextAttribsARB)glXGetProcAddressARB((const GLubyte*)"glXCreateContextAttribsARB");
 			if(createattribs) {
 				const int att[] = {
@@ -63,7 +73,7 @@ GLXContext CreateSharedGLXContext(::XDisplay* dpy, XVisualInfo* vi, GLXContext s
 					GLXCONTEXTPROFILEMASKARB,  GLXCONTEXTCOREPROFILEBITARB,
 					None
 				};
-				ctx = createattribs(dpy, cfgs[0], share, True, att);
+				ctx = createattribs(dpy, chosen, share, True, att);
 			}
 		}
 		XFree(cfgs);

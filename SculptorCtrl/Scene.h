@@ -20,6 +20,9 @@ public:
                             
     GLScene&      Wireframe(bool b = true);
     bool          IsWireFrame() const;
+
+    GLScene&      QuadWireframe(bool b = true);
+    bool          IsQuadWireframe() const;
                             
     GLScene&      Shading(bool b = true);
     bool          IsShading() const;
@@ -76,7 +79,10 @@ public:
     void          Uniform(const String& name, const RGBA& v);
                             
     void          UseShader(const String& name);
-                            
+
+    GLScene&      DepthBias(int bias = 1);
+	int           GetDepthBias() const;
+	
     void          ClearBuffer(const RGBA& paper = RGBAZero());
     void          Render(ModelGL& model);
                             

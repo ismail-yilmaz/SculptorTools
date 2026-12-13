@@ -17,19 +17,19 @@ topic "GLScene";
 machine, and command submission pipeline. Passed directly into 
 the [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:Render`(GLScene`&`)^ R
 ender()] hook, GLScene provides methods for camera projections, 
-transformation matrices, lighting configuration, and drawing 
-operations.&]
+transformation matrices, lighting configuration, ray picking, 
+and drawing operations.&]
 [s0; &]
 [ {{10000F(128)G(128)@1 [s0; [* Enumerators]]}}&]
 [s3; &]
-[s5;:Upp`:`:GLScene`:`:Overlay: [@(0.0.255) enum] [* Overlay] [@(0.0.255) :] 
-[@(0.0.255) int]&]
-[s2;%% This enumeration defines the anchoring behavior for image 
-overlays. It determines which point of the provided 2D image 
-aligns with the specified target coordinate, allowing for flexible 
-positioning of UI elements and dynamic 3D tags. Available enumerators 
-are as follows: [*C@5 TopLeft, TopCenter, TopRight, Center, BottomLeft, 
-BottomCenter, BottomRight]&]
+[s5;:Upp`:`:GLScene`:`:Overlay: [@(0.0.255) enum class] [* Overlay]&]
+[s2;%% This scoped enumeration defines the anchoring behavior for 
+image overlays. It determines which point of the provided 2D 
+image aligns with the specified target coordinate, allowing for 
+flexible positioning of UI elements and dynamic 3D tags. Available 
+enumerators are as follows: [*C@5 Overlay`::TopLeft, Overlay`::TopCenter, 
+Overlay`::TopRight, Overlay`::Center, Overlay`::BottomLeft, Overlay`::BottomCenter, 
+Overlay`::BottomRight]&]
 [s0; &]
 [ {{10000F(128)G(128)@1 [s0;%% [* Constructor detail]]}}&]
 [s3; &]
@@ -40,18 +40,18 @@ GLPipeline.&]
 [s3; &]
 [ {{10000F(128)G(128)@1 [s0;%% [* Public Method List]]}}&]
 [s3; &]
+[s5;:Upp`:`:GLScene`:`:GetSize`(`)const: Size [* GetSize]() [@(0.0.255) const]&]
+[s2;%% Returns the active viewport dimensions in pixels, matching 
+[C^topic`:`/`/CtrlCore`/src`/Ctrl`_en`-us`#Ctrl`:`:GetSize`(`)const^ Ctrl`::GetSize()] 
+in GUI mode and the offscreen target size during [C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:RenderToImage`(Size`,bool`,int`,int`)^ R
+enderToImage()] / [C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:RenderToPrintImage`(double`,double`,int`,bool`,int`,int`)^ R
+enderToPrintImage()].&]
+[s3; &]
+[s4; &]
 [s5;:Upp`:`:GLScene`:`:Cull`(bool`): GLScene[@(0.0.255) `&] [* Cull]([@(0.0.255) bool] 
 [*@3 b] [@(0.0.255) `=] [@(0.0.255) true])&]
 [s2;%% Toggles backface culling to skip triangles facing away from 
 the camera. Enabled by default. Returns `*this for method chaining.&]
-[s3; &]
-[s4; &]
-[s5;:Upp`:`:GLScene`:`:GetSize`(`)const: Size [* GetSize]() [@(0.0.255) const]&]
-[s2;%% [%- Returns the active viewport dimensions in pixels, matching 
-][%-C^topic`:`/`/CtrlCore`/src`/Ctrl`_en`-us`#Ctrl`:`:GetSize`(`)const^ Ctrl`::GetSi
-ze()][%-  in GUI mode and the offscreen target size during ][%-C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:RenderToImage`(Size`,bool`,int`,int`)^ R
-enderToImage()][%-  / ][%-C^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_en`-us`#Upp`:`:SculptorCtrl`:`:RenderToPrintImage`(double`,double`,int`,bool`,int`,int`)^ R
-enderToPrintImage()].&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:IsCulling`(`)const: [@(0.0.255) bool] [* IsCulling]() 
@@ -67,7 +67,24 @@ Returns `*this for method chaining.&]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:IsWireFrame`(`)const: [@(0.0.255) bool] [* IsWireFrame]() 
 [@(0.0.255) const]&]
-[s2;%%  Returns true if wireframe overlay rendering mode is enabled.&]
+[s2;%% Returns true if wireframe overlay rendering mode is enabled.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:GLScene`:`:QuadWireframe`(bool`): GLScene[@(0.0.255) `&] 
+[* QuadWireframe]([@(0.0.255) bool] [*@3 b] [@(0.0.255) `=] [@(0.0.255) true])&]
+[s2;%% Toggles polygon/quad edge wireframe mode. When enabled alongside 
+[^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:Wireframe`(bool`)^ W
+ireframe(true)] on a [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_ModelGL`_en`-us`#Upp`:`:ModelGL^ M
+odelGL] with stored edges ([^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_ModelGL`_en`-us`#Upp`:`:ModelGL`:`:HasEdges`(`)const^ M
+odelGL`::HasEdges()]), draws clean quad and polygon outlines from 
+the model`'s edge buffer instead of internal triangulation diagonals. 
+Disabled by default. Returns `*this for method chaining.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:GLScene`:`:IsQuadWireframe`(`)const: [@(0.0.255) bool] 
+[* IsQuadWireframe]() [@(0.0.255) const]&]
+[s2;%% Returns true if polygon/quad edge wireframe rendering mode 
+is enabled.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Shading`(bool`): GLScene[@(0.0.255) `&] [* Shading]([@(0.0.255) bool
@@ -84,8 +101,8 @@ calculations are enabled.&]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:AlphaBlend`(bool`): GLScene[@(0.0.255) `&] [* AlphaBlend]([@(0.0.255) b
 ool] [*@3 b] [@(0.0.255) `=] [@(0.0.255) true])&]
-[s2;%% Toggles translucent alpha blending mode for transparent or 
-semi`-transparent surfaces. Disabled by default. Returns `*this 
+[s2;%% Toggles two`-pass Order`-Independent Transparency (OIT) blending 
+mode for translucent surfaces. Disabled by default. Returns `*this 
 for method chaining.&]
 [s3; &]
 [s4; &]
@@ -110,8 +127,8 @@ magnification and minification is enabled.&]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:MipMap`(bool`): GLScene[@(0.0.255) `&] [* MipMap]([@(0.0.255) bool] 
 [*@3 b] [@(0.0.255) `=] [@(0.0.255) true])&]
-[s2;%% Toggles mipmap`-based texture sampling. Returns `*this for 
-method chaining.&]
+[s2;%% Toggles mipmap`-based texture minification filtering ([C@5 GL`_LINEAR`_MIPMAP`_LINEAR]). 
+Disabled by default. Returns `*this for method chaining.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:IsMipMapping`(`)const: [@(0.0.255) bool] [* IsMipMapping]() 
@@ -120,11 +137,11 @@ method chaining.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Perspective`(float`,float`,float`,float`): [@(0.0.255) void] 
-[* Perspective]([@(0.0.255) float] [*@3 fov], [@(0.0.255) float] [*@3 aspect], 
+[* Perspective]([@(0.0.255) float] [*@3 fov], [@(0.0.255) float] [*@3 aspectratio], 
 [@(0.0.255) float] [*@3 znear], [@(0.0.255) float] [*@3 zfar])&]
 [s2;%% Configures a perspective projection matrix. The field`-of`-view 
-[%-*@3 fov] is specified in radians, [%-*@3 aspect] represents the 
-viewport aspect ratio width`-to`-height, and [%-*@3 znear]/[%-*@3 zfar] 
+[%-*@3 fov] is specified in radians, [%-*@3 aspectratio] represents 
+the viewport aspect ratio width`-to`-height, and [%-*@3 znear]/[%-*@3 zfar] 
 define the depth clipping planes.&]
 [s3; &]
 [s4; &]
@@ -132,7 +149,7 @@ define the depth clipping planes.&]
 [* Orthographic]([@(0.0.255) const] Rectf[@(0.0.255) `&] [*@3 view], 
 [@(0.0.255) float] [*@3 znear], [@(0.0.255) float] [*@3 zfar])&]
 [s2;%% Configures an orthographic projection matrix using view rectangle 
-bounds [%-*@3 v] along with [%-*@3 znear] and [%-*@3 zfar] clipping 
+bounds [%-*@3 view] along with [%-*@3 znear] and [%-*@3 zfar] clipping 
 planes.&]
 [s3; &]
 [s4; &]
@@ -150,7 +167,7 @@ while [%-*@3 ffar] defines the far depth clipping plane.&]
 [*@3 fnear], [@(0.0.255) float] [*@3 ffar])&]
 [s2;%% Configures a true isometric projection matrix. It establishes 
 an orthographic viewing volume defined by [%-*@3 view], [%-*@3 fnear], 
-and [%-*@3 ffar] , and then automatically applies the precise mathematical 
+and [%-*@3 ffar], and then automatically applies the precise mathematical 
 rotations (45° around the Y`-axis and 35.264° around the X`-axis) 
 required to achieve a classic 2.5D isometric perspective.&]
 [s3;%% &]
@@ -184,8 +201,8 @@ the previous state.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Identity`(`): GLScene[@(0.0.255) `&] [* Identity]()&]
-[s2;%% Resets the top matrix of the stack to an identity matrix. 
-Returns `*this for method chaining.&]
+[s2;%% Resets the active modelview and view matrices to identity 
+matrices. Returns `*this for method chaining.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Translate`(float`,float`,float`): GLScene[@(0.0.255) `&] 
@@ -204,12 +221,11 @@ the translation occurs along the newly rotated local axes. Returns
 [*@3 rz])&]
 [s5;:Upp`:`:GLScene`:`:Rotate`(const Point3D`&`): GLScene[@(0.0.255) `&] 
 [* Rotate]([@(0.0.255) const] Point3D[@(0.0.255) `&] [*@3 p])&]
-[s2;%% Applies a 3D rotation to the geometry. The angles [%-*@3 rx] 
-, [%-*@3 ry] , and [%-*@3 rz], or [%-*@3 p] must be provided in radians. 
-The rotations are applied internally in a fixed order (typically 
-X, then Y, then Z axis). To achieve complex quaternion`-like 
-orbital rotations, you should apply separate, sequential Rotate() 
-calls. Returns `*this for method chaining.&]
+[s2;%% Applies a 3D Euler rotation to the geometry. The angles [%-*@3 rx], 
+[%-*@3 ry], and [%-*@3 rz], or [%-*@3 p], must be provided in radians 
+and are applied in Z`-Y`-X order. To achieve custom rotation 
+orders, apply separate sequential Rotate() calls. Returns `*this 
+for method chaining.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Rotate`(const Quaternion`&`): GLScene[@(0.0.255) `&] 
@@ -217,8 +233,7 @@ calls. Returns `*this for method chaining.&]
 [s2;%% Applies a 3D rotation to the geometry. The quaternion [%-*@3 q] 
 must be normalized. Unlike sequential axis rotations, this applies 
 a single, direct transformation around an arbitrary 3D axis, 
-completely avoiding gimbal lock. Returns `*this for method chaining. 
-.&]
+completely avoiding gimbal lock. Returns `*this for method chaining.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Scale`(float`,float`,float`): GLScene[@(0.0.255) `&] 
@@ -242,15 +257,16 @@ its proportions. Returns `*this for method chaining.&]
 [* SetLight]([@(0.0.255) const] Point3D[@(0.0.255) `&] [*@3 dir], [@(0.0.255) const] 
 RGBA[@(0.0.255) `&] [*@3 color])&]
 [s2;%% Clears all existing light sources and establishes a single 
-directional light with normalized [%-*@3 direction ]vector and 
-light [%-*@3 color].&]
+directional light with normalized [%-*@3 dir] vector and light 
+[%-*@3 color].&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:AddLight`(const Point3D`&`,const RGBA`&`): GLScene[@(0.0.255) `&
 ] [* AddLight]([@(0.0.255) const] Point3D[@(0.0.255) `&] [*@3 dir], [@(0.0.255) const] 
 RGBA[@(0.0.255) `&] [*@3 color])&]
-[s2;%% Appends an additional directional light source with [%-*@3 direction] 
-and [%-*@3 color]. Returns `*this for method chaining.&]
+[s2;%% Appends an additional directional light source (up to 32 active 
+lights) with [%-*@3 dir] and [%-*@3 color]. Returns `*this for method 
+chaining.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:ClearLights`(`): [@(0.0.255) void] [* ClearLights]()&]
@@ -261,51 +277,53 @@ scene.&]
 [s5;:Upp`:`:GLScene`:`:AddOverlay`(const Point`&`,const Image`&`,Overlay`,float`): GL
 Scene[@(0.0.255) `&] [* AddOverlay]([@(0.0.255) const] Point[@(0.0.255) `&] 
 [*@3 pos], [@(0.0.255) const] Image[@(0.0.255) `&] [*@3 img], Overlay 
-[*@3 align] [@(0.0.255) `=] TopLeft, [@(0.0.255) float] [*@3 z] [@(0.0.255) `=] 
-[@(0.0.255) `-][@3 1e9f])&]
+[*@3 align] [@(0.0.255) `=] Overlay`::TopLeft, [@(0.0.255) float] [*@3 z] 
+[@(0.0.255) `=] [@(0.0.255) `-][@3 1e9f])&]
 [s5;:Upp`:`:GLScene`:`:AddOverlay`(int`,int`,const Image`&`,Overlay`,float`): GLScene
 [@(0.0.255) `&] [* AddOverlay]([@(0.0.255) int] [*@3 x], [@(0.0.255) int] 
 [*@3 y], [@(0.0.255) const] Image[@(0.0.255) `&] [*@3 img], Overlay [*@3 align] 
-[@(0.0.255) `=] TopLeft, [@(0.0.255) float] [*@3 z] [@(0.0.255) `=] [@(0.0.255) `-][@3 1e9f])
-&]
-[s2;%% These methods append a 2D image overlay to the rendering pipeline 
-at the specified screen`-space coordinates. The target position 
-defines the exact pixel location on the viewport, while the alignment 
-parameter dictates how the image is positioned relative to that 
-coordinate. To preserve standard windowing conventions, the default 
-alignment is anchored to the top`-left pixel. The z depth parameter 
-dictates occlusion; its default value of [C@5 `-1.0f] maps directly 
-to the near`-clip plane, ensuring standard HUD elements draw 
-entirely on top of the scene. Before drawing, the pipeline automatically 
-sorts all queued overlays by this depth value. Returns `*this 
-for method chaining. See also [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:Overlay^ O
-verlay ]enumartors.&]
+[@(0.0.255) `=] Overlay`::TopLeft, [@(0.0.255) float] [*@3 z] [@(0.0.255) `=] 
+[@(0.0.255) `-][@3 1e9f])&]
+[s2;%% Appends a 2D image overlay to the rendering pipeline at the 
+specified screen`-space pixel coordinates ([%-*@3 pos] or [%-*@3 x], 
+[%-*@3 y]). The [%-*@3 align] parameter dictates how [%-*@3 img] is anchored 
+relative to that coordinate, defaulting to [C@5 Overlay`::TopLeft]. 
+The [%-*@3 z] depth parameter is clamped to `[`-1.0f, 1.0f`] in normalized 
+device coordinates; its default value of [C@5 `-1e9f] maps to the 
+near`-clip plane ([C@5 `-1.0f]), ensuring HUD elements draw on 
+top of the 3D scene. Queued overlays are depth`-sorted back`-to`-front 
+before rendering. Returns `*this for method chaining. See also 
+[^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:Overlay^ O
+verlay] enumerators.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:AddOverlay`(const Point3D`&`,Size`,const Image`&`,Overlay`,bool`): G
 LScene[@(0.0.255) `&] [* AddOverlay]([@(0.0.255) const] Point3D[@(0.0.255) `&] 
 [*@3 pos], Size [*@3 viewsize], [@(0.0.255) const] Image[@(0.0.255) `&] 
-[*@3 img], Overlay [*@3 align] [@(0.0.255) `=] Center, [@(0.0.255) bool] 
+[*@3 img], Overlay [*@3 align] [@(0.0.255) `=] Overlay`::Center, [@(0.0.255) bool] 
 [*@3 ztest] [@(0.0.255) `=] [@(0.0.255) true])&]
 [s5;:Upp`:`:GLScene`:`:AddOverlay`(float`,float`,float`,Size`,const Image`&`,Overlay`,bool`): G
 LScene[@(0.0.255) `&] [* AddOverlay]([@(0.0.255) float] [*@3 x], [@(0.0.255) float] 
 [*@3 y], [@(0.0.255) float] [*@3 z], Size [*@3 viewsize], [@(0.0.255) const] 
-Image[@(0.0.255) `&] [*@3 img], Overlay [*@3 align] [@(0.0.255) `=] Center, 
+Image[@(0.0.255) `&] [*@3 img], Overlay [*@3 align] [@(0.0.255) `=] Overlay`::Center, 
 [@(0.0.255) bool] [*@3 ztest] [@(0.0.255) `=] [@(0.0.255) true])&]
-[s2;%% These methods project a 3D local`-space coordinate into 2D 
-screen space and anchor an image overlay to that dynamically 
-calculated position. The target point is defined in the current 
-local coordinate system and is automatically transformed using 
-the active model`-view and projection matrices managed by the 
-scene. The viewport size parameter provides the necessary window 
-dimensions for the perspective divide and the final screen`-space 
-mapping. Points that fall outside the view frustum, or those 
-positioned behind the camera, are automatically culled and discarded. 
-The alignment parameter defaults to center alignment, making 
-it ideal for floating UI tags, data labels, or vertex markers 
-that track geometry. Returns `*this for method chaining. See 
-also [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:Overlay^ O
-verlay ]enumartors.&]
+[s5;:Upp`:`:GLScene`:`:AddOverlay`(const Point3D`&`,const Image`&`,Overlay`,bool`): GL
+Scene[@(0.0.255) `&] [* AddOverlay]([@(0.0.255) const] Point3D[@(0.0.255) `&] 
+[*@3 pos], [@(0.0.255) const] Image[@(0.0.255) `&] [*@3 img], Overlay 
+[*@3 align] [@(0.0.255) `=] Overlay`::Center, [@(0.0.255) bool] [*@3 ztest] 
+[@(0.0.255) `=] [@(0.0.255) true])&]
+[s2;%% Projects a 3D local`-space coordinate ([%-*@3 pos] or [%-*@3 x], 
+[%-*@3 y], [%-*@3 z]) into 2D screen space using the active modelview 
+and projection matrices and anchors [%-*@3 img] to that position. 
+The third overload automatically uses the scene`'s current viewport 
+size ([^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:GetSize`(`)const^ G
+etSize()]). Points outside the view frustum or behind the camera 
+are discarded. When [%-*@3 ztest] is true, the overlay is depth`-tested 
+against 3D scene geometry with a slight forward bias to prevent 
+z`-fighting; when false, it is placed on the near plane so it 
+always draws on top. Returns `*this for method chaining. See also 
+[^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:Overlay^ O
+verlay] enumerators.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:ClearOverlays`(`): [@(0.0.255) void] [* ClearOverlays]()&]
@@ -316,9 +334,9 @@ verlay ]enumartors.&]
 tatic] Ray3D [* ScreenToRay](Point [*@3 p], Size [*@3 viewsize], [@(0.0.255) const] 
 MatrixGL[@(0.0.255) `&] [*@3 projection], [@(0.0.255) const] MatrixGL[@(0.0.255) `&] 
 [*@3 modelview])&]
-[s2;%% Unprojects 2D viewport coordinates [%-*@3 p ]within [%-*@3 viewsize] 
+[s2;%% Unprojects 2D viewport coordinates [%-*@3 p] within [%-*@3 viewsize] 
 into a normalized 3D [^topic`:`/`/Xform3D`/src`/Upp`_Ray3D`_en`-us`#Upp`:`:Ray3`_^ R
-ay3D ]using the given [%-*@3 projection] and [%-*@3 modelview] matrices. 
+ay3D] using the given [%-*@3 projection] and [%-*@3 modelview] matrices. 
 Returns Null if [%-*@3 viewsize] is empty or the combined matrix 
 is non`-invertible.&]
 [s3; &]
@@ -327,7 +345,7 @@ is non`-invertible.&]
 [*@3 p], Size [*@3 viewsize]) [@(0.0.255) const]&]
 [s2;%% Unprojects 2D viewport coordinates [%-*@3 p] within [%-*@3 viewsize] 
 into a normalized 3D [^topic`:`/`/Xform3D`/src`/Upp`_Ray3D`_en`-us`#Upp`:`:Ray3`_^ R
-ay3D ]using the scene`'s current projection and modelview matrices. 
+ay3D] using the scene`'s current projection and modelview matrices. 
 Returns Null if [%-*@3 viewsize] is empty or the combined matrix 
 is non`-invertible.&]
 [s3; &]
@@ -337,7 +355,7 @@ is non`-invertible.&]
 [*@3 model], [@(0.0.255) bool] [*@3 backface] [@(0.0.255) `=] [@(0.0.255) false]) 
 [@(0.0.255) const]&]
 [s2;%% Tests intersection of a ray cast from viewport coordinates 
-[%-*@3 p] (within [%-*@3 viewsize] ) against [%-*@3 model] in its current 
+[%-*@3 p] (within [%-*@3 viewsize]) against [%-*@3 model] in its current 
 coordinate space. Culls back`-facing triangles when [%-*@3 backface] 
 is false. Returns the closest [^topic`:`/`/Xform3D`/src`/Upp`_Ray3D`_en`-us`#Upp`:`:Ray3`_`:`:Hit^ R
 ay3D`::Hit], or Null on miss.&]
@@ -349,8 +367,8 @@ it [* Pick](Point [*@3 p], Size [*@3 viewsize], [@(0.0.255) const] ModelGL[@(0.0
 [@(0.0.255) bool] [*@3 backface] [@(0.0.255) `=] [@(0.0.255) false]) 
 [@(0.0.255) const]&]
 [s2;%% Tests intersection of a ray cast from viewport coordinates 
-[%-*@3 p] (within [%-*@3 viewsize] ) against [%-*@3 model] transformed 
-by [%-*@3 transform]  Culls back`-facing triangles when [%-*@3 backface] 
+[%-*@3 p] (within [%-*@3 viewsize]) against [%-*@3 model] transformed 
+by [%-*@3 transform]. Culls back`-facing triangles when [%-*@3 backface] 
 is false. Returns the closest [^topic`:`/`/Xform3D`/src`/Upp`_Ray3D`_en`-us`#Upp`:`:Ray3`_`:`:Hit^ R
 ay3D`::Hit] in world space, or Null if transform is non`-invertible 
 or no triangle is hit.&]
@@ -362,8 +380,8 @@ ModelGL[@(0.0.255) `&] [*@3 model], [@(0.0.255) bool] [*@3 backface]
 [@(0.0.255) `=] [@(0.0.255) false]) [@(0.0.255) const]&]
 [s2;%% Checks whether a ray cast from viewport coordinates [%-*@3 p] 
 (within [%-*@3 viewsize]) intersects any triangle of [%-*@3 model], 
-respecting [%-*@3 backface][%-  ]culling. Returns true on hit, or 
-false on miss.&]
+respecting [%-*@3 backface] culling. Returns true on hit, or false 
+on miss.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:HitTest`(Point`,Size`,const ModelGL`&`,const MatrixGL`&`,bool`)const: [@(0.0.255) b
@@ -372,58 +390,88 @@ ModelGL[@(0.0.255) `&] [*@3 model], [@(0.0.255) const] MatrixGL[@(0.0.255) `&]
 [*@3 transform], [@(0.0.255) bool] [*@3 backface] [@(0.0.255) `=] [@(0.0.255) false]) 
 [@(0.0.255) const]&]
 [s2;%% Checks whether a ray cast from viewport coordinates [%-*@3 p] 
-(within [%-*@3 viewsize]) intersects any triangle of [%-*@3 model 
-]transformed by [%-*@3 transform], respecting [%-*@3 backface][%-  
-]culling. Returns true on hit, or false if transform is non`-invertible 
+(within [%-*@3 viewsize]) intersects any triangle of [%-*@3 model] 
+transformed by [%-*@3 transform], respecting [%-*@3 backface] culling. 
+Returns true on hit, or false if transform is non`-invertible 
 or no triangle is hit.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Uniform`(const String`&`,float`): [@(0.0.255) void] 
 [* Uniform]([@(0.0.255) const] String[@(0.0.255) `&] [*@3 name], [@(0.0.255) float] 
 [*@3 v])&]
-[s2;%% Passes a floating`-point uniform value [%-*@3 v]to the currently 
-active custom shader under the specified uniform [%-*@3 name].&]
+[s2;%% Passes a floating`-point uniform value [%-*@3 v] to the currently 
+active custom shader (and post`-processing shader) under the 
+specified uniform [%-*@3 name].&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Uniform`(const String`&`,const Point3D`&`): [@(0.0.255) void] 
 [* Uniform]([@(0.0.255) const] String[@(0.0.255) `&] [*@3 name], [@(0.0.255) const] 
 Point3D[@(0.0.255) `&] [*@3 v])&]
 [s2;%% Passes a 3D vector uniform value [%-*@3 v] to the currently 
-active custom shader under the specified uniform [%-*@3 name].&]
+active custom shader (and post`-processing shader) under the 
+specified uniform [%-*@3 name].&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Uniform`(const String`&`,const RGBA`&`): [@(0.0.255) void] 
 [* Uniform]([@(0.0.255) const] String[@(0.0.255) `&] [*@3 name], [@(0.0.255) const] 
 RGBA[@(0.0.255) `&] [*@3 v])&]
 [s2;%% Passes an RGBA color uniform value [%-*@3 v] (converted to a 
-vec4) to the currently active custom shader under the specified 
-uniform [%-*@3 name].&]
+normalized [C@5 vec4]) to the currently active custom shader (and 
+post`-processing shader) under the specified uniform [%-*@3 name].&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:UseShader`(const String`&`): [@(0.0.255) void] 
 [* UseShader]([@(0.0.255) const] String[@(0.0.255) `&] [*@3 name])&]
 [s2;%% Binds the registered custom shader program identified by [%-*@3 name] 
-for subsequent rendering calls. Pass a Null string to revert 
-to the default fixed`-function style shader pipeline.&]
+for subsequent rendering calls. Pass a Null or empty string to 
+revert to the default shader pipeline.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:GLScene`:`:DepthBias`(int`): GLScene[@(0.0.255) `&] [* DepthBias]([@(0.0.255) i
+nt] [*@3 bias] [@(0.0.255) `=] [@3 1])&]
+[s2;%% Sets a non`-negative depth bias level ([%-*@3 bias], clamped to 
+at least [C 0]) applied during solid and wireframe passes via 
+[C glPolygonOffset] and [C glDepthRange] to prevent z`-fighting 
+on coplanar geometry or overlays. Returns `*this for method chaining.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:GLScene`:`:GetDepthBias`(`)const: [@(0.0.255) int] [* GetDepthBias]() 
+[@(0.0.255) const]&]
+[s2;%% Returns the active depth bias level.&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:ClearBuffer`(const RGBA`&`): [@(0.0.255) void] 
 [* ClearBuffer]([@(0.0.255) const] RGBA[@(0.0.255) `&] [*@3 paper] [@(0.0.255) `=] 
 RGBAZero())&]
-[s2;%% Clears the active color and depth buffers, setting the background 
-clear color to [%-*@3 paper].&]
+[s2;%% Clears the active color, depth, and stencil buffers, setting 
+the background clear color to [%-*@3 paper].&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Render`(ModelGL`&`): [@(0.0.255) void] [* Render](ModelGL[@(0.0.255) `&
 ] [*@3 model])&]
-[s2;%% Submits the compiled ModelGL mesh for rendering using the 
-current transformation matrices, lighting states, and active 
-shader.&]
+[s2;%% Compiles [%-*@3 model] if necessary and submits its batches for 
+rendering using the current transformation matrices, lighting 
+states, material properties, and active shader.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:GLScene`:`:GetImage`(Size`): Image [* GetImage](Size [*@3 sz])&]
+[s2;%% Captures a [%-*@3 sz]`-sized region starting at `(0, 0) from the 
+currently bound OpenGL framebuffer via [C glReadPixels], flips 
+rows vertically to U`+`+ top`-left orientation, sets alpha to [C 255], 
+and returns the resulting [C Image] (or an empty [C Image] on OpenGL 
+error).&]
 [s3; &]
 [s4; &]
 [s5;:Upp`:`:GLScene`:`:Clear`(`): [@(0.0.255) void] [* Clear]()&]
-[s2;%% Resets all scene transformation matrices, states, and settings 
-back to their default values .&]
+[s2;%% Resets all scene transformation matrices, lights, overlays, 
+custom uniform containers, depth bias, active shader, and state 
+flags back to their default values.&]
+[s3; &]
+[s4; &]
+[s5;:Upp`:`:GLScene`:`:Reset`(`): [@(0.0.255) void] [* Reset]()&]
+[s2;%% Clears transient per`-frame containers (overlays, draw layers, 
+matrix stack, and custom uniform values) while preserving registered 
+lights, current matrices, and pipeline state flags.&]
 [s3; &]
 [ {{10000@(113.42.0) [s0;%% [*@7;4 GLScene`::Scope]]}}&]
 [s3; &]
@@ -432,8 +480,8 @@ back to their default values .&]
 [s2;%% RAII guard for [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:PushMatrix`(`)^ G
 LScene`::PushMatrix()] and [^topic`:`/`/SculptorCtrl`/src`/Upp`_SculptorCtrl`_GLScene`_en`-us`#Upp`:`:GLScene`:`:PopMatrix`(`)^ G
 LScene`::PopMatrix()] methods; pushes a matrix stack frame on 
-construction, pops it on destruction so a frame`'s lifetime is 
-scoped to the Scope object regardless of early return, break/continue, 
-or exception.&]
+construction (`Scope(GLScene`&)`), pops it on destruction so a 
+frame`'s lifetime is scoped to the Scope object regardless of 
+early return, break/continue, or exception.&]
 [s3; &]
 [s3; ]]

@@ -302,7 +302,7 @@ Image SculptorCtrl::MouseEvent(int event, Point p, int zdelta, dword keyflags)
 {
 	if(mousetarget)
 		return mousetarget->MouseEvent(event, p + GetScreenView().TopLeft()
-			 - mousetarget->GetScreenView().TopLeft(), zdelta, keyflags);
+			- mousetarget->GetScreenView().TopLeft(), zdelta, keyflags);
 	return Ctrl::MouseEvent(event, p, zdelta, keyflags);
 }
 

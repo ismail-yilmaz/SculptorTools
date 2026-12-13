@@ -236,10 +236,10 @@ void DrawFullscreenQuad(GLuint& quadvao, GLuint& quadvbo)
 		static const float qd[] = {
 			-1.0f,  1.0f,  0.0f, 1.0f,
 			-1.0f, -1.0f,  0.0f, 0.0f,
-			 1.0f, -1.0f,  1.0f, 0.0f,
+			1.0f, -1.0f,  1.0f, 0.0f,
 			-1.0f,  1.0f,  0.0f, 1.0f,
-			 1.0f, -1.0f,  1.0f, 0.0f,
-			 1.0f,  1.0f,  1.0f, 1.0f
+			1.0f, -1.0f,  1.0f, 0.0f,
+			1.0f,  1.0f,  1.0f, 1.0f
 		};
 		glGenBuffers(1, &quadvbo);
 		glBindBuffer(GL_ARRAY_BUFFER, quadvbo);
@@ -451,6 +451,7 @@ GLPipeline::GLPipeline()
 , viewsize(0, 0)
 , fbotex(0)
 , fbodepth(0)
+, depthbias(0)
 , fbosize(0, 0)
 , msaacolor(0)
 , msaadepth(0)
@@ -466,9 +467,11 @@ GLPipeline::GLPipeline()
 , alphablend(false)
 , bilinear(false)
 , mipmap(false)
+, quadwire(false)
 {
 	projection = MatrixGL::Identity();
 	modelview = MatrixGL::Identity();
+	view = MatrixGL::Identity();
 }
 
 GLPipeline::~GLPipeline()
@@ -480,8 +483,8 @@ GLPipeline::~GLPipeline()
 bool GLPipeline::HasGLResources() const
 {
 	return !ctxobjects.IsEmpty()
-	    || fbotex
-	    || fbodepth
+		|| fbotex
+		|| fbodepth
 		|| msaacolor
 		|| msaadepth
 		|| posttex
@@ -496,14 +499,19 @@ void GLPipeline::DestroyContextGL(int64 ctx)
 		return;
 
 	ContextObjects& co = ctxobjects[i];
+
 	if(co.fboid)
 		glDeleteFramebuffers(1, &co.fboid);
+
 	if(co.msaafbo)
 		glDeleteFramebuffers(1, &co.msaafbo);
+
 	if(co.postfbo)
 		glDeleteFramebuffers(1, &co.postfbo);
+
 	if(co.quadvao)
 		glDeleteVertexArrays(1, &co.quadvao);
+
 	if(co.overlayvao)
 		glDeleteVertexArrays(1, &co.overlayvao);
 
@@ -559,17 +567,22 @@ void GLPipeline::Clear()
 {
 	lights.Clear();
 	overlays.Clear();
+	drawlayers.Clear();
 	modelviewstack.Clear();
 	floats.Clear();
 	vec3s.Clear();
 	rgbas.Clear();
+	quadwire = false;
 	curprogram = 0;
+	depthbias = 0;
 	modelview = MatrixGL::Identity();
+	view = MatrixGL::Identity();
 }
 
 void GLPipeline::Reset()
 {
 	overlays.Trim(0);
+	drawlayers.Trim(0);
 	modelviewstack.Trim(0);
 	floats.Trim(0);
 	vec3s.Trim(0);
@@ -580,8 +593,10 @@ void GLPipeline::Begin(Size sz)
 {
 	viewsize = sz;
 	modelview = MatrixGL::Identity();
+	view = MatrixGL::Identity();
 	modelviewstack.Clear();
 	overlays.Clear();
+	drawlayers.Clear();
 
 	if(postprogram) {
 		int64 ctx = GetCurrentGLContext();
@@ -651,8 +666,10 @@ Size GLPipeline::BeginOffscreen(Size sz, int msaa)
 
 	viewsize = sz;
 	modelview = MatrixGL::Identity();
+	view = MatrixGL::Identity();
 	modelviewstack.Clear();
 	overlays.Clear();
+	drawlayers.Clear();
 
 	int64 ctx = GetCurrentGLContext();
 	ContextObjects& co = ctxobjects.GetAdd(ctx);
@@ -819,7 +836,8 @@ Image GLPipeline::EndOffscreen(bool transparent)
 				else
 					t = RGBAZero();
 			}
-			else if(t.a < 255) {
+			else
+			if(t.a < 255) {
 				t.r = (byte) ((t.r * t.a + 127) / 255);
 				t.g = (byte) ((t.g * t.a + 127) / 255);
 				t.b = (byte) ((t.b * t.a + 127) / 255);

@@ -10,6 +10,12 @@ struct GLPipeline : Moveable<GLPipeline> {
         float z;
     };
 
+    struct DrawLayer : Moveable<DrawLayer> {
+        MatrixGL mvp;
+        Box3D    bounds;
+        int      layer = 0;
+    };
+
     struct ContextObjects : Moveable<ContextObjects> {
         GLuint fboid = 0;
         GLuint msaafbo = 0;
@@ -22,15 +28,15 @@ struct GLPipeline : Moveable<GLPipeline> {
     };
 
     struct ProgUniforms : Moveable<ProgUniforms> {
-        GLint                    umodelview = -1;
-        GLint                    uprojection = -1;
-        GLint                    unormalmatrix = -1;
-        GLint                    ulightcount = -1;
-        GLint                    uusetex = -1;
-        GLint                    udrawwire = -1;
-        GLint                    utex = -1;
-        GLint                    ulightdir[32];
-        GLint                    ulightcol[32];
+        GLint umodelview = -1;
+        GLint uprojection = -1;
+        GLint unormalmatrix = -1;
+        GLint ulightcount = -1;
+        GLint uusetex = -1;
+        GLint udrawwire = -1;
+        GLint utex = -1;
+        GLint ulightdir[32];
+        GLint ulightcol[32];
         VectorMap<String, GLint> custom;
 
         ProgUniforms();
@@ -38,10 +44,12 @@ struct GLPipeline : Moveable<GLPipeline> {
 
     Vector<LightSource>                    lights;
     Vector<OverlayItem>                    overlays;
+    Vector<DrawLayer>                      drawlayers;
     static VectorMap<int64, GLuint>        texturecache;
                                
     MatrixGL                               projection;
     MatrixGL                               modelview;
+    MatrixGL                               view;
     Vector<MatrixGL>                       modelviewstack;
                                
     static GLuint                          defprogram;
@@ -60,6 +68,7 @@ struct GLPipeline : Moveable<GLPipeline> {
     VectorMap<int64, ContextObjects>       ctxobjects;
     GLuint                                 fbotex;
     GLuint                                 fbodepth;
+    int                                    depthbias;
     Size                                   fbosize;
     GLuint                                 msaacolor;
     GLuint                                 msaadepth;
@@ -80,6 +89,14 @@ struct GLPipeline : Moveable<GLPipeline> {
     bool                                   alphablend:1;
     bool                                   bilinear:1;
     bool                                   mipmap:1;
+    bool                                   quadwire:1;
+
+    Point3D ToViewDirection(const Point3D& dir) const
+    {
+        // Direction vectors have w = 0, so camera translation is ignored.
+        Point4D d = Point4D(dir.x, dir.y, dir.z, 0.0f) * view;
+        return Point3D(d.x, d.y, d.z).Normalized();
+    }
                                       
     void                                   Init();
     void                                   Begin(Size viewsize);

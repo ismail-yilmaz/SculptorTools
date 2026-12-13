@@ -97,7 +97,7 @@ MatrixGL AsteroidsEngine::GetAsteroidTransform(const Asteroid& a) const
 
 void AsteroidsEngine::UpdateTarget()
 {
-    Pointf dir = Polar(shipangle + (float)M_PI_2);
+    Pointf dir = Polar(shipangle + (float) M_PI_2);
     Ray3D ray(Point3D(shipposition.x, shipposition.y, 0.0f), Point3D(dir.x, dir.y, 0.0f));
 
     targetindex = -1;

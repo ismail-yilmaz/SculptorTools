@@ -11,8 +11,8 @@ Image MakeTag(const String& text)
 	ImagePainter p(isz);
 	p.Clear(RGBAZero());
 	p.RoundedRectangle(0, 0, isz.cx, isz.cy, 4)
-	 .Fill(RGBA { 20, 20, 30, 220 })
-	 .Stroke(1, LtGray());
+	.Fill(RGBA { 20, 20, 30, 220 })
+	.Stroke(1, LtGray());
 	p.DrawText(6, 3, text, fnt, White());
 
 	return p;
@@ -31,7 +31,7 @@ Image MakeHoverTag(const String& name, const Model3D& m, const Ray3D::Hit& hit, 
 		info << Format("Verts: %d, %d, %d\n", t.a, t.b, t.c);
 	}
 	info << Format("Pos:   %.2f, %.2f, %.2f\n", hit.point.x, hit.point.y, hit.point.z)
-	     << Format("Norm:  %.2f, %.2f, %.2f", hit.normal.x, hit.normal.y, hit.normal.z);
+		<< Format("Norm:  %.2f, %.2f, %.2f", hit.normal.x, hit.normal.y, hit.normal.z);
 
 	Vector<String> lns = Split(info, '\n');
 
@@ -50,8 +50,8 @@ Image MakeHoverTag(const String& name, const Model3D& m, const Ray3D::Hit& hit, 
 	ImagePainter p(isz);
 	p.Clear(RGBAZero());
 	p.RoundedRectangle(0, 0, isz.cx, isz.cy, 4)
-	 .Fill(RGBA { 24, 28, 42, 235 })
-	 .Stroke(1, accent);
+	.Fill(RGBA { 24, 28, 42, 235 })
+	.Stroke(1, accent);
 	p.DrawText(6, 3, name, titlefnt, White());
 	p.DrawText(6 + namesz.cx, 3, status, titlefnt, accent);
 
@@ -209,10 +209,10 @@ bool ObjectViewer::UpdateHover()
 	}
 
 	return hoverindex != previdx
-	    || bool(hoverhit) != bool(prevhit)
-	    || hoverhit.triangle != prevhit.triangle
-	    || (hoverhit && (!IsEpsqual(hoverhit.point, prevhit.point, 0.005f)
-	                  || !IsEpsqual(hoverhit.normal, prevhit.normal, 0.005f)));
+		|| bool(hoverhit) != bool(prevhit)
+		|| hoverhit.triangle != prevhit.triangle
+		|| (hoverhit && (!IsEpsqual(hoverhit.point, prevhit.point, 0.005f)
+					|| !IsEpsqual(hoverhit.normal, prevhit.normal, 0.005f)));
 }
 
 void ObjectViewer::PickAt(Point p)
@@ -301,6 +301,10 @@ void ObjectViewer::RenderScene(Size sz)
 bool ObjectViewer::Key(dword key, int count)
 {
 	switch(key) {
+	case 'a':
+	case 'A':
+		alpha ^= 1;
+		break;
 	case 'w':
 	case 'W':
 		wireframe ^= 1;
@@ -437,20 +441,22 @@ void ObjectViewer::PaintOverlay(Draw& w) const
 		"Model: %s\n"
 		"Zoom:  %.1f\n"
 		"==================\n"
-		"[W] Wireframe  %[1:On;Off]s\n"
-		"[B] Bilinear   %[1:On;Off]s\n"
-		"[M] Mipmap     %[1:On;Off]s\n"
-		"[G] Gradient   %[1:On;Off]s\n"
-		"[T] Triplanar  %[1:On;Off]s\n"
-		"[P] Rim shader %[1:On;Off]s\n"
-		"[F] Vignette   %[1:On;Off]s\n"
-		"[O] Multi-Obj  %[1:On;Off]s\n"
-		"[L] Lights     %d",
+		"[W] Wireframe   %[1:On;Off]s\n"
+		"[B] Bilinear    %[1:On;Off]s\n"
+		"[M] Mipmap      %[1:On;Off]s\n"
+		"[A] Transparent %[1:On;Off]s\n"
+		"[G] Gradient    %[1:On;Off]s\n"
+		"[T] Triplanar   %[1:On;Off]s\n"
+		"[P] Rim shader  %[1:On;Off]s\n"
+		"[F] Vignette    %[1:On;Off]s\n"
+		"[O] Multi-Obj   %[1:On;Off]s\n"
+		"[L] Lights      %d",
 		modelname,
 		zoom,
 		wireframe,
 		bilinear,
 		mipmap,
+		alpha,
 		gradient,
 		triplanar,
 		rim,
@@ -495,7 +501,9 @@ void ObjectViewer::Paint(Draw& w)
 			.Shading(true)
 			.Bilinear(bilinear)
 			.MipMap(mipmap)
-			.AlphaBlend(false);
+			.AlphaBlend(alpha)
+			.Opacity(alpha ? 0.35f : 1.0f);
+
 
 	renderer.Perspective(M_PI / 3.0f, (float)sz.cx / sz.cy, 0.1f, 1000.0f);
 	renderer.LookAt(Point3D(0, 0, zoom), Point3D(0, 0, 0), Point3D(0, 1, 0));

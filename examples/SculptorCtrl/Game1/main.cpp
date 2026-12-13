@@ -28,6 +28,7 @@ LabyrinthScene::LabyrinthScene()
 
 void LabyrinthScene::BuildModels()
 {
+	ballmodel.Clear();
 	ballmodel.SetDefaultColor(Yellow());
 	ballmodel.AddSphere(0.5f, 16, 16);
 
@@ -35,9 +36,11 @@ void LabyrinthScene::BuildModels()
 	boardmodel.SetDefaultColor(LtGray());
 	boardmodel.AddBox({ -10, -10, -0.5f, 10, 10, 0 });
 
+	wallmodel.Clear();
 	wallmodel.SetDefaultColor(Gray());
-	wallmodel.AddBox({ -0.5f, -0.5f, 0, 0.5f, 0.5f, 1.0f });
+	wallmodel.AddBox({ -0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f });
 
+	goalmodel.Clear();
 	goalmodel.SetDefaultColor(Red());
 	goalmodel.AddBox({ -0.8f, -0.8f, 0, 0.8f, 0.8f, 0.2f });
 }
@@ -70,30 +73,60 @@ void LabyrinthScene::BuildMap()
 	};
 
 	float cellsize = 1.0f;
-	float startx = -10.0f;
+	float startx = 10.0f;
 	float starty = 10.0f;
 
-	for(int r = 0; r < map.GetCount(); r++) {
+	int rc = map.GetCount();
+	Vector<Vector<bool>> used;
+	used.SetCount(rc);
+
+	for(int r = 0; r < rc; r++) {
 		const String& row = map[r];
+		used[r].SetCount(row.GetCount(), false);
 		for(int c = 0; c < row.GetCount(); c++) {
-			int chr = row[c];
-			float x = startx + c * cellsize + cellsize * 0.5f;
+			float x = startx - c * cellsize - cellsize * 0.5f;
 			float y = starty - r * cellsize - cellsize * 0.5f;
-			if(chr == '#') {
-				walls.Add() = Box3D(Point3D(x - cellsize * 0.5f, y - cellsize * 0.5f, 0),
-									Point3D(x + cellsize * 0.5f, y + cellsize * 0.5f, 1.0f));
-			}
-			else
-			if(chr == 'S') {
+			if(row[c] == 'S') {
 				ballpos = Point3D(x, y, 0.5f);
 				ballvel = Point3D(0, 0, 0);
 			}
 			else
-			if(chr == 'G')
+			if(row[c] == 'G')
 				goalpos = Point3D(x, y, 0);
 		}
 	}
 
+	for(int r = 0; r < rc; r++) {
+		for(int c = 0; c < map[r].GetCount(); c++) {
+			if(map[r][c] != '#' || used[r][c])
+				continue;
+
+			int w = 1;
+			while(c + w < map[r].GetCount() && map[r][c + w] == '#' && !used[r][c + w])
+				w++;
+
+			int h = 1;
+			while(r + h < rc && c < map[r + h].GetCount() && map[r + h][c] == '#' && !used[r + h][c])
+				h++;
+
+			if(w >= h) {
+				h = 1;
+				for(int dc = 0; dc < w; dc++)
+					used[r][c + dc] = true;
+			}
+			else {
+				w = 1;
+				for(int dr = 0; dr < h; dr++)
+					used[r + dr][c] = true;
+			}
+
+			float x1 = startx - c * cellsize;
+			float x0 = x1 - w * cellsize;
+			float y1 = starty - r * cellsize;
+			float y0 = y1 - h * cellsize;
+			walls.Add(Box3D(Point3D(x0, y0, 0.0f), Point3D(x1, y1, 1.0f)));
+		}
+	}
 }
 
 void LabyrinthScene::Update()
@@ -106,10 +139,10 @@ void LabyrinthScene::Update()
 	camdist = clamp(camdist + (zoomout - zoomin) * 15.0f * dt, 10.0f, 50.0f);
 
 	float tiltforward = (tiltup - tiltdown) * tiltspeed * dt;
-	float tiltside    = (tiltleft - tiltright) * tiltspeed * dt;
+	float tiltside    = (tiltright - tiltleft) * tiltspeed * dt;
 
-	boardtiltx += tiltforward * cos(camyaw) - tiltside * sin(camyaw);
-	boardtilty += tiltforward * sin(camyaw) + tiltside * cos(camyaw);
+	boardtiltx += -tiltforward * cos(camyaw) - tiltside * sin(camyaw);
+	boardtilty += -tiltforward * sin(camyaw) + tiltside * cos(camyaw);
 
 	if(!tiltup && !tiltdown && !tiltleft && !tiltright && !mousedrag) {
 		boardtiltx *= 0.92f;
@@ -133,7 +166,7 @@ void LabyrinthScene::Update()
 	ballpos.y += ballvel.y * dt;
 
 	float visualradius = 0.5f;
-	float collisionradius = 0.4f;
+	float collisionradius = visualradius;
 
 	// Iterative geometric physics resolution for smooth sliding and corner bouncing
 	for(int iter = 0; iter < 3; iter++) {
@@ -284,10 +317,10 @@ bool LabyrinthScene::Key(dword key, int count)
 				tiltright = down;
 				break;
 			case K_UP:
-				tiltdown = down;
+				tiltup = down;
 				break;
 			case K_DOWN:
-				tiltup = down;
+				tiltdown = down;
 				break;
 			default:
 				break;
@@ -326,11 +359,11 @@ void LabyrinthScene::MouseMove(Point p, dword keyflags)
 
 		float sensitivity = 0.002f;
 
-		float tiltforward = dy * sensitivity;
-		float tiltside    = -dx * sensitivity;
+		float tiltforward = -dy * sensitivity;
+		float tiltside    = dx * sensitivity;
 
-		boardtiltx += tiltforward * cos(camyaw) - tiltside * sin(camyaw);
-		boardtilty += tiltforward * sin(camyaw) + tiltside * cos(camyaw);
+		boardtiltx = clamp(boardtiltx - tiltforward * cos(camyaw) - tiltside * sin(camyaw), -0.4f, 0.4f);
+		boardtilty = clamp(boardtilty - tiltforward * sin(camyaw) + tiltside * cos(camyaw), -0.4f, 0.4f);
 	}
 }
 

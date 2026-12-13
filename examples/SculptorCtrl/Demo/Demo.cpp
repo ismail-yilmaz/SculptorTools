@@ -558,7 +558,7 @@ void ObjectViewer::MouseMove(Point p, dword keyflags)
 
 	if(dragging) {
 		Pointf d((float)(p.x - mouse.x), (float)(p.y - mouse.y));
-		goalrot.y -= d.x * 0.5f;
+		goalrot.y += d.x * 0.5f;
 		goalrot.x += d.y * 0.5f;
 		if((abs(p.x - clickmouse.x) > 3 || abs(p.y - clickmouse.y) > 3) && (hoverindex >= 0 || hoverhit)) {
 			hoverindex = -1;
@@ -586,12 +586,12 @@ void ObjectViewer::MouseMove(Point p, dword keyflags)
 			const float pitch = 35.264f * DEGRAD;
 			const float s = 2.0f * zoom / sz.cx;
 
-			goalpan.x += (1.41421356f * d.x - tan(pitch) * d.y) * s;
+			goalpan.x -= (1.41421356f * d.x - tan(pitch) * d.y) * s;
 			goalpan.y += (d.y / cos(pitch)) * s;
 		}
 		else {
 			float s = zoom * 0.002f;
-			goalpan.x += d.x * s;
+			goalpan.x -= d.x * s;
 			goalpan.y += d.y * s;
 		}
 		panmouse = p;

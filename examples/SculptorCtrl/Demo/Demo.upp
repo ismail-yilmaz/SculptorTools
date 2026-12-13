@@ -2,7 +2,8 @@ description "An OpenGL-based 3D renderer widget demo.\377";
 
 uses
 	CtrlLib,
-	SculptorCtrl;
+	SculptorCtrl,
+	Sculpture;
 
 file
 	Demo.h,

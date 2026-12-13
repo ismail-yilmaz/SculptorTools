@@ -164,4 +164,8 @@ int64 GetCurrentGLContext();
 
 }
 
+#ifdef _Upp_Sculpture_h_
+#include <Sculpture/BridgeGL.h>
+#endif
+
 #endif
