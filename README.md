@@ -47,6 +47,7 @@ The SculptorTools nest ships with ready-to-run interactive examples demonstratin
 | **Sculptor::Demo** | A software-rendered showcase featuring distinct 3D models with C++ shader effects and UI interaction. |
 | **Sculptor::Game1** | A rudimentary labyrinth game, demonstrating Sculptor, animation and UI interaction. |
 | **Sculptor::Game2** | A rudimentary asteroids clone, demonstrating Sculptor, animation and UI interaction. |
+| **Sculptor::HackMan** | A PacMan clone showcasing Sculptor, with HUDs, procedural scene building, particle effects and flashy animations. |
 | **SculptorCtrl::Basics** | The foundational template for embedding the hardware-accelerated OpenGL widget and integrating GLSL shaders. |
 | **SculptorCtrl::Headless** | Same minimal example, utilizing hardware renderer for **headless** (windowless) offscreen rendering. |
 | **SculptorCtrl::Boing** | A simple OpenGL implementation of the famous Amiga Boing Ball demo (tutorial example code). |
