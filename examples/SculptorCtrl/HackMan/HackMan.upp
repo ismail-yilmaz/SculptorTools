@@ -1,0 +1,17 @@
+description "A PacMan clone showcasing SculptorCtrl, with HUDs, procedural scene building, particle effects and flashy animations.\377";
+
+uses
+	CtrlLib,
+	SculptorCtrl;
+
+file
+	HackMan.h,
+	Map.cpp,
+	Hud.cpp,
+	Render.cpp,
+	Game.cpp,
+	main.cpp;
+
+mainconfig
+	"" = "GUI";
+

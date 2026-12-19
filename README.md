@@ -53,6 +53,7 @@ The SculptorTools nest ships with ready-to-run interactive examples demonstratin
 | **SculptorCtrl::Demo** | An interactive OpenGL showcase featuring hardware-accelerated rendering, multiple models, and custom screen-space FBO effects. |
 | **SculptorCtrl::Game1** | A rudimentary labyrinth game, demonstrating SculptorCtrl, animation and UI interaction. |
 | **SculptorCtrl::Game2** | A rudimentary asteroids clone, demonstrating SculptorCtrl, animation and UI interaction. |
+| **SculptorCtrl::HackMan** | A PacMan clone showcasing SculptorCtrl, with HUDs, procedural scene building, particle effects and flashy animations. |
 
 
 ## Screenshots
@@ -64,3 +65,10 @@ The SculptorTools nest ships with ready-to-run interactive examples demonstratin
 SculptorCtrl in action:
 
 [SculptorCtrl demo in action](https://github.com/user-attachments/assets/4ccc44a9-2f05-4cf1-a33a-cc4ffddb00e4)
+
+---
+
+HackMan, A PacMan clone showcasing SculptorCtrl, with HUDs, FPV, procedural scene building, particle effects and flashy animations.
+
+[HackMan](https://github.com/user-attachments/assets/34b16a57-6a21-4de6-b1e7-a69b687dcea2)
+
